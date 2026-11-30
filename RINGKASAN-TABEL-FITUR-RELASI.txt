@@ -1,0 +1,84 @@
+RINGKASAN: TABEL, FITUR UTAMA, DAN RELASI
+==========================================
+
+1. TABEL
+--------
+Semua tabel punya createdAt dan updatedAt (diisi otomatis).
+
+a) categories  : id, name (unik), description
+b) products    : id, name, description, price, stock, categoryId (FK)
+c) customers   : id, name, email (unik), phone, address
+d) orders      : id, customerId (FK), status, totalAmount
+e) order_items : id, orderId (FK), productId (FK), quantity, unitPrice, subtotal
+   (tabel penghubung orders <-> products)
+
+
+2. FITUR UTAMA (YANG BISA DILAKUKAN)
+------------------------------------
+
+KATEGORI
+- Menambahkan kategori baru (nama tidak boleh kembar).
+- Melihat semua kategori, dan detail satu kategori beserta produknya.
+- Mengubah kategori (sebagian dengan PATCH, atau penuh dengan PUT).
+- Menghapus kategori (ditolak jika masih ada produk di dalamnya).
+
+PRODUK
+- Menambahkan produk baru ke sebuah kategori (kategori harus ada).
+- Melihat semua produk, atau hanya produk dari kategori tertentu.
+- Melihat detail satu produk beserta kategorinya.
+- Mengubah nama, harga, stok, atau kategori produk (PATCH atau PUT).
+- Menghapus produk (ditolak jika pernah dipesan).
+
+PELANGGAN
+- Menambahkan pelanggan baru (email tidak boleh kembar).
+- Melihat semua pelanggan, dan detail satu pelanggan beserta pesanannya.
+- Mengubah data pelanggan (PATCH atau PUT).
+- Menghapus pelanggan (ditolak jika masih punya pesanan).
+
+PESANAN
+- Membuat pesanan untuk seorang pelanggan dengan banyak produk sekaligus.
+  Sistem otomatis: mengecek stok, mengurangi stok, menyimpan harga saat itu,
+  dan menghitung subtotal serta total. Gagal di tengah = semua dibatalkan.
+- Melihat semua pesanan, bisa difilter per pelanggan dan/atau per status.
+- Melihat detail pesanan lengkap (pelanggan, item, produk).
+- Mengganti isi pesanan (hanya saat masih "pending"); stok disesuaikan lagi.
+- Mengubah status mengikuti alur: pending -> paid -> shipped -> completed.
+  Pesanan bisa dibatalkan (cancelled) dari pending atau paid; stok dikembalikan.
+- Menghapus pesanan (hanya yang pending atau cancelled).
+
+DETAIL PESANAN (ORDER ITEMS)
+- Melihat semua item pesanan, bisa difilter per pesanan.
+- Melihat detail satu item.
+- Item tidak ditambah/diubah/dihapus langsung; dilakukan lewat pesanan.
+
+UMUM
+- Input divalidasi; error jelas: 400 (input salah / stok kurang),
+  404 (data tidak ditemukan), 409 (bentrok / melanggar aturan).
+- Dokumentasi API lewat Swagger.
+
+
+3. RELASI YANG DIHARAPKAN
+-------------------------
+- categories 1 --- N products
+    Satu kategori punya banyak produk; satu produk milik satu kategori.
+    Kategori tidak bisa dihapus selama masih punya produk (RESTRICT).
+
+- customers 1 --- N orders
+    Satu pelanggan punya banyak pesanan; satu pesanan milik satu pelanggan.
+    Pelanggan yang masih punya pesanan tidak bisa dihapus.
+
+- orders 1 --- N order_items
+    Satu pesanan berisi banyak item.
+    Item ikut terhapus bila pesanan dihapus (CASCADE).
+
+- products 1 --- N order_items
+    Satu produk dapat muncul di banyak item pesanan.
+    Produk yang pernah dipesan tidak bisa dihapus (RESTRICT).
+
+- orders N --- N products (lewat order_items)
+    Many-to-many dipecah menjadi dua one-to-many lewat order_items,
+    yang juga membawa quantity, unitPrice, dan subtotal.
+
+Diagram singkat:
+
+  categories 1---N products 1---N order_items N---1 orders N---1 customers

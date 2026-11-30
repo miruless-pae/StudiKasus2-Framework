@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
 import { CategoriesService } from './categories.service.js';
 import { CreateCategoryDto } from './dto/create-category.dto.js';
@@ -46,6 +46,14 @@ export class CategoriesController {
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateCategoryDto) {
     return this.categoriesService.update(id, dto);
+  }
+
+  // ===== UPDATE (penuh) ===== PUT /categories/:id -> 200 OK. Semua field wajib dikirim.
+  @ApiNotFoundResponse({ description: 'Kategori tidak ditemukan' })
+  @ApiConflictResponse({ description: 'Nama kategori sudah dipakai' })
+  @Put(':id')
+  replace(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateCategoryDto) {
+    return this.categoriesService.replace(id, dto);
   }
 
   // ===== DELETE ===== DELETE /categories/:id -> 200 OK, 404 jika tidak ada, 409 jika masih dipakai produk

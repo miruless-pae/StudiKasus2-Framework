@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put } from '@nestjs/common';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
 import { CustomersService } from './customers.service.js';
 import { CreateCustomerDto } from './dto/create-customer.dto.js';
@@ -37,6 +37,14 @@ export class CustomersController {
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateCustomerDto) {
     return this.customersService.update(id, dto);
+  }
+
+  // ===== UPDATE (penuh) ===== PUT /customers/:id -> 200 OK. Semua field wajib dikirim.
+  @ApiNotFoundResponse({ description: 'Pelanggan tidak ditemukan' })
+  @ApiConflictResponse({ description: 'Email sudah dipakai pelanggan lain' })
+  @Put(':id')
+  replace(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateCustomerDto) {
+    return this.customersService.replace(id, dto);
   }
 
   // ===== DELETE ===== DELETE /customers/:id -> 200 OK, 404, atau 409 jika masih punya pesanan

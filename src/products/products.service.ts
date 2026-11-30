@@ -54,6 +54,11 @@ export class ProductsService {
     return this.findOne(id); // kembalikan data terbaru
   }
 
+  // ===== REPLACE ===== (PUT /products/:id) - semua field wajib dikirim (DTO sama dengan create)
+  replace(id: number, dto: CreateProductDto) {
+    return this.update(id, dto);
+  }
+
   // ===== DELETE ===== (DELETE /products/:id)
   async remove(id: number) {
     await this.findOne(id); // 404 jika tidak ada

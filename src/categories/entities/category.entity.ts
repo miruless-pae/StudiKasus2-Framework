@@ -1,4 +1,12 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn, type Relation } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  type Relation,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Product } from '../../products/entities/product.entity.js';
 
 /**
@@ -18,6 +26,13 @@ export class Category {
   // Kolom teks panjang, boleh kosong (NULL).
   @Column({ type: 'text', nullable: true })
   description: string | null;
+
+  // Diisi otomatis oleh TypeORM saat dibuat / setiap kali diubah.
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 
   // RELASI one-to-many: SATU kategori punya BANYAK produk.
   // Ini sisi "satu" dan TIDAK membuat kolom di tabel categories; foreign key-nya ada di tabel products (categoryId).

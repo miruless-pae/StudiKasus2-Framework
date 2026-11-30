@@ -1,4 +1,13 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn, type Relation } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+  type Relation,
+  UpdateDateColumn,
+} from 'typeorm';
 import { moneyColumn } from '../../common/money.js';
 import { Order } from '../../orders/entities/order.entity.js';
 import { Product } from '../../products/entities/product.entity.js';
@@ -45,4 +54,11 @@ export class OrderItem {
   // unitPrice x quantity, dihitung server.
   @Column(moneyColumn)
   subtotal: number;
+
+  // Diisi otomatis oleh TypeORM saat dibuat / setiap kali diubah.
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 }

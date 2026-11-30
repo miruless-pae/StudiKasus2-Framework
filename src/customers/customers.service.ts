@@ -47,6 +47,11 @@ export class CustomersService {
     return this.customers.save({ ...rest, ...dto });
   }
 
+  // ===== REPLACE ===== (PUT /customers/:id) - semua field wajib dikirim (DTO sama dengan create)
+  replace(id: number, dto: CreateCustomerDto) {
+    return this.update(id, dto);
+  }
+
   // ===== DELETE ===== (DELETE /customers/:id)
   async remove(id: number) {
     await this.findOne(id); // 404 jika tidak ada

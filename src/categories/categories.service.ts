@@ -55,6 +55,11 @@ export class CategoriesService {
     return this.categories.save({ ...rest, ...dto });
   }
 
+  // ===== REPLACE ===== (PUT /categories/:id) - semua field wajib dikirim (DTO sama dengan create)
+  replace(id: number, dto: CreateCategoryDto) {
+    return this.update(id, dto);
+  }
+
   // ===== DELETE ===== (DELETE /categories/:id)
   async remove(id: number) {
     await this.findOne(id); // 404 jika tidak ada

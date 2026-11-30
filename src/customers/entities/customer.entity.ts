@@ -1,4 +1,12 @@
-import { Column, Entity, OneToMany, PrimaryGeneratedColumn, type Relation } from 'typeorm';
+import {
+  Column,
+  CreateDateColumn,
+  Entity,
+  OneToMany,
+  PrimaryGeneratedColumn,
+  type Relation,
+  UpdateDateColumn,
+} from 'typeorm';
 import { Order } from '../../orders/entities/order.entity.js';
 
 /** Tabel `customers`: pelanggan toko. */
@@ -20,6 +28,13 @@ export class Customer {
 
   @Column({ type: 'text', nullable: true })
   address: string | null;
+
+  // Diisi otomatis oleh TypeORM saat dibuat / setiap kali diubah.
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 
   // RELASI one-to-many: SATU pelanggan dapat memiliki BANYAK pesanan.
   // Foreign key-nya ada di tabel orders (customerId).

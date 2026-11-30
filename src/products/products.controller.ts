@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Query } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, ParseIntPipe, Patch, Post, Put, Query } from '@nestjs/common';
 import { CreateProductDto } from './dto/create-product.dto.js';
 import { UpdateProductDto } from './dto/update-product.dto.js';
 import { ApiBadRequestResponse, ApiConflictResponse, ApiNotFoundResponse, ApiTags } from '@nestjs/swagger';
@@ -38,6 +38,13 @@ export class ProductsController {
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: UpdateProductDto) {
     return this.productsService.update(id, dto);
+  }
+
+  // ===== UPDATE (penuh) ===== PUT /products/:id -> 200 OK. Semua field wajib dikirim.
+  @ApiNotFoundResponse({ description: 'Produk atau kategori tidak ditemukan' })
+  @Put(':id')
+  replace(@Param('id', ParseIntPipe) id: number, @Body() dto: CreateProductDto) {
+    return this.productsService.replace(id, dto);
   }
 
   // ===== DELETE ===== DELETE /products/:id -> 200 OK, 404, atau 409 jika sudah dipakai di detail pesanan

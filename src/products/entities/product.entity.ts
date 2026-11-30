@@ -1,11 +1,13 @@
 import {
   Column,
+  CreateDateColumn,
   Entity,
   JoinColumn,
   ManyToOne,
   OneToMany,
   PrimaryGeneratedColumn,
   type Relation,
+  UpdateDateColumn,
 } from 'typeorm';
 import { Category } from '../../categories/entities/category.entity.js';
 import { moneyColumn } from '../../common/money.js';
@@ -37,6 +39,13 @@ export class Product {
   // Kolom ini ditulis eksplisit supaya mudah dipakai untuk filter, mis. WHERE categoryId = 1.
   @Column()
   categoryId: number;
+
+  // Diisi otomatis oleh TypeORM saat dibuat / setiap kali diubah.
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
 
   // RELASI many-to-one: BANYAK produk milik SATU kategori. Inilah sisi yang memegang foreign key.
   // onDelete: 'RESTRICT' -> kategori TIDAK bisa dihapus selama masih punya produk (integritas data dijaga database).
